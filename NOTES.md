@@ -941,3 +941,10 @@ NOT VERIFIED on hardware / b-em: HAZEL &DD00 with the Master DFS active (the man
   louder than one channel, 0.72) and 0.88..1.2 for three.  Fix (btanim.sn_stream + intro.s SNQUIET): a silent tone channel is parked on period 1 and the real period is written to the three channels
   back to back when the note starts.  Model: with the SN76489A's rule (period 0/1 holds the output HIGH, as MAME's sn76496 does) all three are locked: RMS 2.12 every time (3x one channel).
   NOT verified on the real chip (needs a listen): if the BBC's SN76489 toggles on period 1 instead, polarity is random again and this is no worse than before.
+- **2026-11-29 real-hardware report (user): the credits screen left marks** ("(Press a key to_exit)" with underlines, a line left over in the game afterwards). Cause: the panel's text
+  is one pixel low (ydn 2), so the bottom row's descender row spills into line 0 of row 21 - outside the window, so VDU 12 and the scroll never touched it (the earlier comment said it
+  lands on the frame; since D1 that line is the icon strip's top line).  Fix: low.s WSPILL (panel only: ydn 2 and bottom row 20) - VDU 12 clears that line, the scroll moves it into the
+  new bottom row's line 0 (so scrolled lines keep their descenders) and clears it.  Icons never ink line 0 (ITOP >= 1).  Space: OP_FIGHT moved from LOW to MID (LOW 32 bytes free,
+  MID 10).  Checked by rendering the real text engine in the simulator before / during / after the credits (spill line clear after exit, descenders intact); credits_test, events_test pass.
+- The credits are the C64's easter egg: K (kick) at the door two squares east of the Guild's (x 26, y 15).  Keys do nothing while the paragraphs appear (about 21 s of C64 waits: its
+  wait loop swallows keys, nm16 $B6A5's abort test never fires) - faithful, not a hang.

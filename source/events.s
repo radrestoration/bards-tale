@@ -233,6 +233,8 @@ OP_JNC: lda evcf
         jmp FETCH16
 
 ; FIGHT n, (monster, count) * n: a fixed encounter (n = 0: an ordinary random one).  Zero flag = the party won.  Fights are skipped (won) while encounters are switched off (the tests).
+.pushseg
+.segment "CODE"                         ; (in MID: LOW is full - it draws nothing itself)
 OP_FIGHT:
         jsr FETCH
         sta fplann
@@ -268,6 +270,7 @@ OP_FIGHT:
         jsr CLRP
         jsr DHDR
         jmp DREFRESH
+.popseg
 ; GIVE item, msg: the first hero with room "found a" + the level's text
 OP_GIVE:lda #0
         sta evx

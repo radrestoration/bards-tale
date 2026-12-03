@@ -625,7 +625,12 @@ WCLS:   SCR_ON
         clc
         adc #1
         jmp @r
-@d:     SCR_OFF
+@d:
+.ifndef LEGACY
+        lda #0
+        jsr WSPILL
+.endif
+        SCR_OFF
         rts
 ; scroll the window up one character row, clear its bottom row
 WSCROLL:
@@ -667,8 +672,48 @@ WSCROLL:
         cmp wb
         bne @r
 @clr:   jsr WCLEARROW
+.ifndef LEGACY
+        lda #1
+        jsr WSPILL
+.endif
         SCR_OFF
         rts
+.ifndef LEGACY
+; the message panel (ydn 2, bottom row 20): the text is one pixel low in its rows, so the bottom row's descenders spill into line 0 of row 21 (the top line of
+; the icon strip, which the icons never ink: clock.s ITOP >= 1).  That line is outside the window: VDU 12 and the scroll must look after it or the spill stays
+; on the screen (seen on the real machine under the credits' last line, and left behind in the game).  a = 0: clear it; a = 1 (the scroll): move it into line 0
+; of the window's new bottom row first (the text above it is the line that was on the bottom row).  Called with the shadow screen paged in.
+WSPILL: ldx ydn
+        cpx #2
+        bne @d
+        ldx wb
+        cpx #20
+        bne @d
+        sta t2
+        lda wb
+        jsr WINROW              ; tp = the bottom row, t0 = its width in bytes (the panel: 15 cells = 240)
+        lda tp
+        clc
+        adc #<CELLROW
+        sta gp
+        lda tp+1
+        adc #>CELLROW
+        sta gp+1                ; gp = the row below
+        ldy #0
+@c:     lda t2
+        beq @z
+        lda (gp),y
+        sta (tp),y
+@z:     lda #0
+        sta (gp),y
+        tya
+        clc
+        adc #8                  ; line 0 of every byte column
+        tay
+        cpy t0
+        bcc @c
+@d:     rts
+.endif
 
 ; wipe the whole shadow screen ($3000-$7FFF, all 32 character rows) whatever the text window is: used after the title picture
 CLRSCR:
