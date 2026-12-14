@@ -1,5 +1,8 @@
 # Bard's Tale BBC Master port (early demo).   make help
 -include tools.cfg
+tilde = $(patsubst ~%,$(HOME)%,$(1))
+RAD_TOOLS ?= $(firstword $(wildcard ../tools/rad-tools ../../tools/rad-tools ../../../tools/rad-tools ../rad-tools))
+override RAD_TOOLS := $(call tilde,$(RAD_TOOLS))
 CC65_HOME ?= $(HOME)/retro/emulators/cc65
 CA65 = $(CC65_HOME)/bin/ca65
 LD65 = $(CC65_HOME)/bin/ld65
@@ -143,3 +146,11 @@ build/music.ssd: build/musplay.bin tools/make_bbc_ssd.py
 
 clean:
 	rm -rf build/bt* build/loader* build/data build/musplay* build/music.ssd
+
+# --- The shared rad-tools rules (mk/port.mk: make check-release now; make release and publish once the port names its zip in RELEASE_ZIPS) ---
+RELEASE_NAME := bards-tale
+-include $(RAD_TOOLS)/mk/port.mk
+ifndef RAD_PORT_MK
+release publish check-release:
+	@echo "$@: needs rad-tools (RAD_TOOLS=/path/to/rad-tools in tools.cfg, or a tools/rad-tools folder beside the ports)" >&2; exit 1
+endif
