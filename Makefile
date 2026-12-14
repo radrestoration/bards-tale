@@ -5,14 +5,18 @@ CA65 = $(CC65_HOME)/bin/ca65
 LD65 = $(CC65_HOME)/bin/ld65
 PYTHON = python3 -I
 
-.PHONY: help data all ssd test clean music
+.PHONY: help extract data all ssd test clean music
 help:
+	@echo "make extract  take the files the port reads from the C64 .d81 (BT_C64_D81) once, into c64-files/ (not committed)"
 	@echo "make data   convert the city data from upstream/ (build/data)"
 	@echo "make all    assemble + link (build/bt-low.bin, build/bt-mid.bin)"
 	@echo "make ssd    build/bt.ssd (boots on a Master: shift-break)"
 	@echo "make test   headless-simulator checks of the view and picture code"
 	@echo "make music  build/music.ssd: the C64 version's 12 tunes on the BBC, stand-alone (boots: shift-break)"
 	@echo "make clean"
+
+extract:
+	$(PYTHON) tools/extract_c64.py
 
 data: build/data/tables.inc build/data/dunlist.inc
 build/data/title.bin build/data/c64text.inc build/data/mvg.inc build/data/icona.inc build/data/tables.inc build/data/bank4.inc build/data/bank4.bin build/data/bank5.bin build/data/spell.inc  build/data/mon.inc build/data/streets.inc build/data/ouch.inc build/data/guard.inc build/data/heroes.z: tools/make_data.py tools/btmap.py tools/btpic.py tools/btview.py tools/btc64.py tools/btintro.py tools/make_events.py tools/btfont.py tools/btchrome.py

@@ -244,6 +244,8 @@ Source is the Spectrum code (decision: no C64 source exists). Read: `fight_or_ru
 - Still to read before coding: `battle_options` / `option_is_found` (the per-hero action menu), `enemies_killed` + `award_experience`, `oh_dear_game_over`, `disbelieve_roll`, MONST_SPEC / attack-word tables.
 
 ## C64 reference version (2026-11-13)
+`make extract` (tools/extract_c64.py) copies the files the port reads out of the .d81 once, into c64-files/ (git-ignored: original game data);
+tools/btc64.py's Disc() reads that folder when it is there, else the .d81.
 Image: ~/retro/games/Bard's_Tale_1_1986_Electronic_Arts.d81 (user-supplied; extracted with c1541 into
 the session scratchpad only, not committed). 158 files: ea1.prg ($C000, 2 KB), ea2.prg ($4000, 29 KB),
 ea3.prg ($0800, 6 KB), ea4.prg ($4000, 32 KB), nmXX location modules (load ~$3600, 2-8 KB, 6502 code + text).

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Bard's Tale (C64, Electronic Arts 1986) disk reader + picture/monster-table extraction, for the BBC port.
 
-Source: the user's C64 .d81 (path: env BT_C64_D81, else ~/retro/games/Bard's_Tale_1_1986_Electronic_Arts.d81).
+Source: the files tools/extract_c64.py took from the user's C64 .d81 once (folder: env BT_C64_DIR, else c64-files/ in this
+repository, not committed: it is the original game), else the .d81 itself (path: env BT_C64_D81, else
+~/retro/games/Bard's_Tale_1_1986_Electronic_Arts.d81).
 Everything here was verified against the real disc (see NOTES.md, "C64 reference version"):
   * pictures: files NM(50+id) hold an RLE stream; decoded by RUNNING the game's own decoder (ea4.prg at $4000)
     in tools/sim6502 - no re-implementation.  860 bytes = 10 columns x 43 bytes, pass 0 even lines, pass 1 odd lines
@@ -9,11 +11,12 @@ Everything here was verified against the real disc (see NOTES.md, "C64 reference
     11 = colour RAM white, 01 / 10 = the picture's screen-RAM high / low nibble).
   * colour byte per picture: ea3.prg table at $0D99 (ids < $32), $26 for the rest (code at ea3 $0D41).
   * picture id of monster y (1-based): ea4.prg table at $7EA8[y]."""
-import os, sys
+import json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sim6502 import CPU
 
 D81 = os.environ.get('BT_C64_D81') or os.path.expanduser("~/retro/games/Bard's_Tale_1_1986_Electronic_Arts.d81")
+C64_DIR = os.environ.get('BT_C64_DIR') or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'c64-files')
 
 def _sec(img, t, s):
     o = ((t - 1) * 40 + s) * 256
@@ -40,10 +43,18 @@ def directory(path=D81):
         t, s = d[0], d[1]
     return ents
 
+def extracted(folder=C64_DIR):
+    """[(name, file bytes)] from a folder written by tools/extract_c64.py (index.json: the disc's names in directory order), or None"""
+    try: index = json.load(open(os.path.join(folder, 'index.json')))
+    except OSError: return None
+    return [(n, open(os.path.join(folder, fn), 'rb').read()) for n, fn in index]
+
 class Disc:
-    def __init__(self, path=D81):
+    def __init__(self, path=None):
+        """path: a .d81; None: the extracted folder (C64_DIR) when it is there, else D81"""
         self.files = {}
-        for n, d in directory(path): self.files.setdefault(n, []).append(d)
+        ents = (None if path else extracted()) or directory(path or D81)
+        for n, d in ents: self.files.setdefault(n, []).append(d)
         self.ea3 = self.files['EA3.PRG'][0]; self.ea4 = self.files['EA4.PRG'][0]
 
     def decode(self, stream):

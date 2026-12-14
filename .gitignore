@@ -3,3 +3,4 @@ build/*
 playthrough/*
 tools.cfg
 *__pycache__*
+c64-files/
