@@ -1,5 +1,16 @@
 # Bard's Tale — BBC Master port: notes
 
+## Release 1.0.0 (prepared 2026-12-18) - read this first
+
+- **What ships**: `make release` / `make publish TAG=v1.0.0` (rad-tools `release.mk` through `mk/port.mk`) build `build/release/Bards-Tale-BBC-source-<version>.zip` = `git archive` of the committed tree.
+  It holds the port's own sources and tools only: **no disc image and no original data** (the rights section below is still open; the user adds notes to it before release).
+  The player builds `bt.ssd` from `upstream/` (Spectrum source) + their own C64 `.d81` (README "Building").  If the user later decides to ship the disc, change `ZIP` / the zip rule in the Makefile (one place).
+- **c64-files/ was tracked in git** (225 files of the original C64 game, force-added 2026-12-15 for cloud checks, although `.gitignore` lists it).  Untracked 2026-12-18 (`git rm --cached`, not committed).
+  It is still in the history of the commit `4e1e66f` and in the remote branches: rewrite or recreate the repository before it is made public.  `make extract` rebuilds the folder.
+- **Docs**: README.md (credits, copyright as understood from the rights section, requirements, building, controls verified against walk.s / mid.s / dungeon.s / fight.s, tested-on, limits), CHANGELOG.md (`## v1.0.0`), screenshots/ (b-em captures of 2026-11-17 from playthrough/: they predate the icon strip and later combat text - retake from the final build).
+- **Still by hand** (docs/RELEASE-CHECKLIST.md in rad-tools): the full `make test`, a b-em / real-Master play-through of the final build, fresh screenshots, repository public before any site entry, `make publish TAG=v1.0.0 DRY=1`.
+- `make check-release` is the mechanical part.  It fails the clean-tree line until the changes are committed.
+
 ## STATUS 2026-11-22 (authoritative; the sections below are a dated log and many of their "not done / open / to do" lines are STALE - this section wins)
 - **Feature complete against the completeness audit** (A1-A7, B1-B6, C1-C3, D1-D7 all DONE; see the audit and the sections after it).  Checked again 2026-11-22 against the sources: B5 (message
   squares: the light reaches one square) is `DS_MSG` in dungeon.s ($B0DD); the Temple's "icon column" of the old C64 screenshot is the active-spell icon strip (D1); SCSI / PHDO / APAR / DISB / DIIL

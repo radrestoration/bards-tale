@@ -8,7 +8,7 @@ CA65 = $(CC65_HOME)/bin/ca65
 LD65 = $(CC65_HOME)/bin/ld65
 PYTHON = python3 -I
 
-.PHONY: help extract data all ssd test clean music
+.PHONY: help extract data all ssd test clean music zip
 help:
 	@echo "make extract  take the files the port reads from the C64 .d81 (BT_C64_D81) once, into c64-files/ (not committed)"
 	@echo "make data   convert the city data from upstream/ (build/data)"
@@ -16,6 +16,8 @@ help:
 	@echo "make ssd    build/bt.ssd (boots on a Master: shift-break)"
 	@echo "make test   headless-simulator checks of the view and picture code"
 	@echo "make music  build/music.ssd: the C64 version's 12 tunes on the BBC, stand-alone (boots: shift-break)"
+	@echo "make zip    build/zip/Bards-Tale-BBC-source.zip: the committed sources and tools (no game data, no disc image: see README.md)"
+	@printf '%b\n' "$(RELEASE_HELP)"
 	@echo "make clean"
 
 extract:
@@ -147,8 +149,18 @@ build/music.ssd: build/musplay.bin tools/make_bbc_ssd.py
 clean:
 	rm -rf build/bt* build/loader* build/data build/musplay* build/music.ssd
 
-# --- The shared rad-tools rules (mk/port.mk: make check-release now; make release and publish once the port names its zip in RELEASE_ZIPS) ---
-RELEASE_NAME := bards-tale
+# --- Release zip: the port's own sources and tools as committed (git archive of HEAD), never a disc image or any of the original's data.
+# The player builds the disc from their own C64 .d81 (README.md, "Building"). ---
+ZIP := build/zip/Bards-Tale-BBC-source.zip
+zip: $(ZIP)
+$(ZIP):
+	@mkdir -p build/zip && git archive --format=zip --prefix=bards-tale/ -o $@ HEAD
+	@unzip -l $@ | tail -1
+
+# --- The shared rad-tools rules (mk/port.mk: make check-release, make release, make publish TAG=vX.Y.Z) ---
+RELEASE_NAME := Bards-Tale-BBC
+RELEASE_ZIPS  = $(ZIP)
+RELEASE_BUILD_CMD = $(MAKE) -B zip
 -include $(RAD_TOOLS)/mk/port.mk
 ifndef RAD_PORT_MK
 release publish check-release:
