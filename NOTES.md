@@ -3,10 +3,18 @@
 ## Release 1.0.0 (prepared 2026-12-18) - read this first
 
 - **What ships**: `make release` / `make publish TAG=v1.0.0` (rad-tools `release.mk` through `mk/port.mk`) build `build/release/Bards-Tale-BBC-source-<version>.zip` = `git archive` of the committed tree.
-  It holds the port's own sources and tools only: **no disc image and no original data** (the rights section below is still open; the user adds notes to it before release).
-  The player builds `bt.ssd` from `upstream/` (Spectrum source) + their own C64 `.d81` (README "Building").  If the user later decides to ship the disc, change `ZIP` / the zip rule in the Makefile (one place).
-- **c64-files/ was tracked in git** (225 files of the original C64 game, force-added 2026-12-15 for cloud checks, although `.gitignore` lists it).  Untracked 2026-12-18 (`git rm --cached`, not committed).
-  It is still in the history of the commit `4e1e66f` and in the remote branches: rewrite or recreate the repository before it is made public.  `make extract` rebuilds the folder.
+  It holds the port's sources, tools and the committed `build/data/` (converted data; user decision 2026-12-18: keep it in `main`), but **no disc image and none of the original's own files** (the rights section below is still open; the user adds notes to it before release).
+  The disc is built with `make ssd` from `build/data` alone.  If the user later decides to ship the disc, change `ZIP` / the zip rule in the Makefile (one place).
+- **c64-files/ is in the git history, not in the tree.**  Commit `4e1e66f` (2026-12-15, "for cloud checks") added the 225 extracted C64 files and it was pushed; `ec409ff` removed them again.
+  They are therefore still in `origin/main`'s history: **rewrite or recreate the repository before it is made public.**  Cloud checks need build inputs (the C64 files, or the converted `build/data`),
+  which are derived original data.  `make extract` rebuilds `c64-files/`.
+- **What a build and the tests start from** (user decision 2026-12-18: the converted data is committed in `main`): `build/data/` (61 files, 2.1 MB; `.gitignore` has `build/*` then `!build/data/`).  Checked in a fresh copy of the
+  committed files with no `upstream/` and no `c64-files/`: `make ssd` gives a disc byte-identical to the one built from the originals, and `make test` passes.  The data rules in the Makefile exist only `ifdef ORIGINALS`
+  (upstream/ and the C64 files or `BT_C64_D81` present), so a checkout never tries to regenerate.  `make clean` keeps `build/data`.
+  Tests in three tiers (Makefile `TESTS_DATA` 22 + intro_test / `TESTS_UPSTREAM` 17 / `TESTS_C64` 5): the second needs `upstream/` (the Spectrum memory dump is the reference they compare with), the third also the C64 files; a missing tier is
+  skipped with a message.  Cloud runs therefore need nothing private: they run the first tier, and the second after a public `git clone` of upstream.
+- **Names**: the disc is `build/bardstale.ssd` (was `bt.ssd`), the music disc `build/bardstale-music.ssd` (was `music.ssd`); older log entries below still say `bt.ssd`.
+- **GitHub Pages**: `_config.yml`, `_layouts/default.html`, `assets/css/style.scss` are the two-column theme every other port uses (layout and stylesheet identical to glider-4.0's).
 - **Docs**: README.md (credits, copyright as understood from the rights section, requirements, building, controls verified against walk.s / mid.s / dungeon.s / fight.s, tested-on, limits), CHANGELOG.md (`## v1.0.0`), screenshots/ (b-em captures of 2026-11-17 from playthrough/: they predate the icon strip and later combat text - retake from the final build).
 - **Still by hand** (docs/RELEASE-CHECKLIST.md in rad-tools): the full `make test`, a b-em / real-Master play-through of the final build, fresh screenshots, repository public before any site entry, `make publish TAG=v1.0.0 DRY=1`.
 - `make check-release` is the mechanical part.  It fails the clean-tree line until the changes are committed.

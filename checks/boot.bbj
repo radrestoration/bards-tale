@@ -1,6 +1,6 @@
 # The Bard's Tale (BBC Master): the intro, a key for the Guild, E to leave it into Skara Brae, L to turn right
 machine master
-boot build/bt.ssd
+boot build/bardstale.ssd
 at 30
 shot intro
 at 60

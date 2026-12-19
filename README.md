@@ -20,30 +20,39 @@ This is an AI port using Claude by Rad Restoration - contact@radrestoration.com.
 ## Copyright and ownership
 
 The Bard's Tale, its code, text, data and artwork belong to their original rights holders; this repository does not say who they are today (what is on record is in `NOTES.md`).
-**This repository and its release zip contain only the port's own code and tools.  They contain no game data, no disc image, and none of the original's files.**
-The game's text, tables, pictures and music are converted at build time from the Spectrum source and from a C64 disk image that you supply, and so the playable disc
-(`build/bt.ssd`) is built on your machine and is not distributed here.
+**This repository and its release zip contain the port's own code and tools, and `build/data/`: the game's text, tables, pictures, level and music data converted from the
+original into the form the port's build reads.**  They do not contain the original's own files (the Spectrum source and memory dump, the C64 disk image or its files) or a
+playable disc; `build/bardstale.ssd` is built on your machine.
 
 ## Requirements
 
 - To play: a **BBC Master 128** (shadow RAM and sideways RAM banks 4-7 are needed; a Model B or B+ will not run it) with a DFS disc drive, or an emulator that models a Master 128 (b-em, model 10).
-- To build: Linux, `make`, Python 3 with numpy and Pillow, [cc65](https://cc65.github.io/) (`ca65`, `ld65`), [SjASMPlus](https://github.com/z00m128/sjasmplus), and a copy of the C64 version's `.d81` disk image.
+- To build the disc from this repository: Linux, `make`, Python 3 with numpy and Pillow, and [cc65](https://cc65.github.io/) (`ca65`, `ld65`).  Nothing else: the converted data is in `build/data/`.
+- To regenerate `build/data/` (only if you change the converters in `tools/`): also [SjASMPlus](https://github.com/z00m128/sjasmplus), the Spectrum source in `upstream/` and a copy of the C64 version's `.d81` disk image.
 
 ## Building
 
 ```
-git clone https://github.com/Bedazzle/Bards-tale upstream && git -C upstream checkout 50e9123676a64460da84cab6aac611c80c571a84
-cp tools.cfg.tmpl tools.cfg                 # set CC65_HOME, SJASMPLUS, and RAD_TOOLS if rad-tools is not found
-export BT_C64_D81=/path/to/your/Bards_Tale_C64.d81
-tools/build_levels.sh                       # the Spectrum level images (SjASMPlus), checked against the original memory dump
-make extract                                # the files the port reads from your .d81, once, into c64-files/ (git-ignored)
-make ssd                                    # build/bt.ssd
-make test                                   # the headless simulator checks
+cp tools.cfg.tmpl tools.cfg                 # set CC65_HOME, and RAD_TOOLS if rad-tools is not found
+make ssd                                    # build/bardstale.ssd, from the committed build/data
+make test                                   # the headless simulator checks (see below)
 ```
 
-`make help` lists everything.  `run.sh` builds the disc and starts it in b-em (a Master 128, autoboot).  On real hardware put `bt.ssd` on a DFS disc image or write it to a disc, and boot it with **SHIFT+BREAK**.
+To regenerate `build/data/` from the originals:
+
+```
+git clone https://github.com/Bedazzle/Bards-tale upstream && git -C upstream checkout 50e9123676a64460da84cab6aac611c80c571a84
+export BT_C64_D81=/path/to/your/Bards_Tale_C64.d81
+tools/build_levels.sh                       # the Spectrum level images (SjASMPlus; set SJASMPLUS in tools.cfg), checked against the original memory dump
+make extract                                # the files the port reads from your .d81, once, into c64-files/ (git-ignored)
+make data                                   # rewrites build/data (done on its own by make ssd when upstream/ and c64-files/ are there)
+```
+
+`make test` runs 23 tests from the committed data alone, 17 more when `upstream/` is present, and 5 more when the C64 files are present too; the others are skipped with a message.
+
+`make help` lists everything.  `run.sh` builds the disc and starts it in b-em (a Master 128, autoboot).  On real hardware put `bardstale.ssd` on a DFS disc image or write it to a disc, and boot it with **SHIFT+BREAK**.
 The disc is 796 of 800 sectors full, so it is a single 80-track side.  Loading takes a while (about 8-10 s of that is the intro's data); the intro plays before the last loads and runs until a key is pressed.
-`make music` builds `build/music.ssd`, the C64 version's twelve tunes on their own.
+`make music` builds `build/bardstale-music.ssd`, the C64 version's twelve tunes on their own.
 
 ## Controls
 

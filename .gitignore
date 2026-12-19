@@ -1,5 +1,6 @@
 upstream
 build/*
+!build/data/
 playthrough/*
 tools.cfg
 *__pycache__*

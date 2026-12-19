@@ -5,6 +5,6 @@ cd "$(dirname "$0")"
 [ -f tools.cfg ] && . ./tools.cfg
 BEM=${BEM:-b-em}
 make -s ssd
-DISC="$PWD/build/bt.ssd"
+DISC="$PWD/build/bardstale.ssd"
 [ -n "$BEM_DIR" ] && cd "$(eval echo $BEM_DIR)"
 exec $BEM -m10 -disc "$DISC" -autoboot

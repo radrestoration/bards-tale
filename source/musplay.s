@@ -1,4 +1,4 @@
-; Bard's Tale BBC Master port - stand-alone music player (make music -> build/music.ssd): the C64 version's twelve tunes through the
+; Bard's Tale BBC Master port - stand-alone music player (make music -> build/bardstale-music.ssd): the C64 version's twelve tunes through the
 ; translated player (music.s) and the SID -> SN76489 converter (musconv.s), to listen to before they go into the game.
 ; Ticks: the User VIA's timer 1, free-running at 60 Hz (the C64 runs the player from the KERNAL's 60 Hz timer interrupt), on IRQ1V.
 ; Keys: 1-6 travel song (played 8 times as on the C64), Q W E R T Y combat song 1-6, 0 or SPACE stop, V sound on/off (the C64's V),

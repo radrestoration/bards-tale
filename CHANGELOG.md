@@ -16,4 +16,4 @@ First release: the whole game on a BBC Master 128, from one `.ssd` disc.
 - Fixes to bugs in the original, not copies of them (for example the teleport spell reading past its list of floors).
 - What is left out: (H)ide (the original has no consistent rule for it).
 
-What ships: the port's sources and tools only.  The playable disc is built from the Spectrum source and your own C64 `.d81` (see `README.md`, "Building").
+What ships: the port's sources and tools, and the converted data in `build/data/` (see `README.md`).  The playable disc is not included: `make ssd` builds it.
